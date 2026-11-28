@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+*.exe
+.venv/
+
+# local settings and TLS files - never commit the private key
+vr_settings.json
+vr_cert.pem
+vr_key.pem

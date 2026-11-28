@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR Screen Streamer</title>
+<meta name="description" content="Stream your Windows PC screen and audio to a phone in a VR headset, with optional head-tracking mouse.">
+<style>
+:root{--bg:#07090f;--card:#10141f;--line:#232a3b;--text:#eef1f8;--muted:#9aa4ba;--a:#7c5cff;--b:#22d3ee}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+a{color:var(--b)}
+nav{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:20px;gap:16px;flex-wrap:wrap}
+nav b{letter-spacing:-.01em}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}
+nav a:first-child{margin-left:0}
+nav a:hover{color:var(--text)}
+header{text-align:center;padding:64px 0 30px;background:radial-gradient(60% 55% at 50% 20%,rgba(124,92,255,.22),transparent)}
+h1{font-size:clamp(38px,7vw,70px);line-height:1.08;letter-spacing:-.035em}
+.grad{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--muted);font-size:19px;max-width:620px;margin:20px auto 30px}
+.btn{display:inline-block;padding:14px 26px;border-radius:12px;font-weight:600;text-decoration:none;margin:6px;border:1px solid var(--line);color:var(--text);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.primary{border:0;color:#06070c;background:linear-gradient(90deg,#a18cff,var(--b))}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+/* headset illustration */
+.stage{max-width:760px;margin:50px auto 0;background:#000;border:10px solid #1b2030;border-radius:38px;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px;box-shadow:0 30px 90px rgba(124,92,255,.22)}
+.eye{aspect-ratio:1/1;border-radius:22%;overflow:hidden;background:linear-gradient(160deg,#17203a,#0b1020);display:flex;align-items:center;justify-content:center}
+.win{width:78%;aspect-ratio:16/10;background:#0d1220;border:1px solid #34405f;border-radius:8px;padding:8%;display:flex;flex-direction:column;justify-content:center;gap:9%}
+.win i{display:block;height:7%;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b));animation:pulse 3s ease-in-out infinite}
+.win i:nth-child(2){width:72%;animation-delay:.4s}.win i:nth-child(3){width:48%;animation-delay:.8s}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+section{padding:78px 0 0}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.025em;margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0}
+.card:hover{border-color:#4a4280}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:15px}
+#start .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));color:#06070c;font-weight:700;margin-bottom:14px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px}
+.flow em{color:var(--b);font-style:normal}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.keys div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--muted)}
+kbd{font:600 13px ui-monospace,monospace;color:var(--text);border:1px solid #3a4461;border-bottom-width:3px;border-radius:6px;padding:2px 8px;margin-right:6px}
+pre{position:relative;background:#0b0f19;border:1px solid var(--line);border-radius:14px;padding:52px 20px 20px;overflow-x:auto;font:14px/1.8 ui-monospace,Consolas,monospace}
+.copy{position:absolute;top:12px;right:12px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+.warn{border:1px solid #6b5320;background:#1c1709;border-radius:16px;padding:24px;color:#e8d7ac}
+.cta{text-align:center;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(34,211,238,.1));border:1px solid var(--line);border-radius:24px;padding:48px 20px}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:60px 20px 36px}
+</style>
+</head>
+<body>
+<nav class="wrap">
+  <b>🥽 VR Screen Streamer</b>
+  <div><a href="#features">Features</a><a href="#start">How to use</a><a href="#source">Source</a><a href="#download">Download</a></div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <h1>Your PC screen,<br><span class="grad">inside your VR headset.</span></h1>
+    <p>Stream your Windows screen and sound to a phone over your local network. The phone only needs a browser.</p>
+    <a class="btn primary" href="https://drive.google.com/file/d/1BZlarMjFRJ8C4HESVOuqTHX-92GLHYqK/view?usp=sharing" target="_blank" rel="noopener">⬇ Download the .exe</a>
+    <a class="btn" href="#start">See how it works</a>
+    <div class="note">Windows · hosted on Google Drive · use on a trusted network only</div>
+    <div class="stage" role="img" aria-label="Illustration of a side-by-side VR view, one image per eye">
+      <div class="eye"><div class="win"><i></i><i></i><i></i></div></div>
+      <div class="eye"><div class="win"><i></i><i></i><i></i></div></div>
+    </div>
+    <div class="note">Illustration of the side-by-side view</div>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="features">
+  <h2>Features</h2><p class="sub">Controlled from a panel on your PC.</p>
+  <div class="grid">
+    <div class="card"><h3>👓 VR + normal modes</h3><p>Side-by-side view for a headset, or one full screen.</p></div>
+    <div class="card"><h3>⚡ Built for low latency</h3><p>The newest frame wins. A limit on unacknowledged frames keeps old ones from piling up.</p></div>
+    <div class="card"><h3>🔊 PC audio</h3><p>48 kHz stereo sound on your phone, with adjustable gain and buffer.</p></div>
+    <div class="card"><h3>🧭 Head-tracking mouse</h3><p>Move the PC mouse with your head. Toggle with Ctrl + Alt + G.</p></div>
+    <div class="card"><h3>🎯 Headset calibration</h3><p>Zoom, eye spacing, per-eye trim, lens distortion and a calibration grid.</p></div>
+    <div class="card"><h3>🖥️ Flexible streaming</h3><p>Choose a monitor and tune width, FPS and JPEG quality. USB is an option on Android.</p></div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Start in four steps</h2><p class="sub">Put your PC and phone on the same Wi-Fi.</p>
+  <div class="grid">
+    <div class="card"><div class="num">1</div><h3>Run the app</h3><p>Open the .exe. If the firewall asks, allow private networks only.</p></div>
+    <div class="card"><div class="num">2</div><h3>Open the address</h3><p>Type the https:// address from the control panel into your phone's browser.</p></div>
+    <div class="card"><div class="num">3</div><h3>Accept and tap</h3><p>Check the address, accept the self-signed certificate warning, then tap once.</p></div>
+    <div class="card"><div class="num">4</div><h3>Wear and calibrate</h3><p>Put the phone in the headset and adjust the image from your PC.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>How the video travels</h2><p class="sub">Audio and head motion use the same local server.</p>
+  <div class="flow"><span>Screen capture</span><em>→</em><span>Stereo render</span><em>→</em><span>JPEG encode</span><em>→</em><span>Secure WebSocket</span><em>→</em><span>Phone canvas</span></div>
+</section>
+
+<section>
+  <h2>Calibration shortcuts</h2><p class="sub">These work while the control panel is focused.</p>
+  <div class="keys">
+    <div><kbd>A</kbd><kbd>D</kbd> Eye spacing</div><div><kbd>W</kbd><kbd>S</kbd> Vertical position</div>
+    <div><kbd>Q</kbd><kbd>E</kbd> Zoom</div><div><kbd>Z</kbd><kbd>C</kbd> Lens distortion</div>
+  </div>
+</section>
+
+<section id="source">
+  <h2>Run from source</h2><p class="sub">For developers who prefer Python.</p>
+  <pre><button class="copy" type="button">Copy</button><code>pip install mss opencv-python numpy aiohttp cryptography soundcard pynput
+python "vr_firas 2.0.py"</code></pre>
+</section>
+
+<section>
+  <div class="warn"><b>🔒 Use a trusted network.</b> The server has no password. While it runs, any device that can reach it can view your screen, hear streamed audio and, if head mouse is on, move your mouse. Avoid public or shared Wi-Fi, never forward the port to the internet, and close the app when you're done.</div>
+</section>
+
+<section id="download">
+  <div class="cta">
+    <h2>Try it yourself</h2>
+    <p class="sub">The .exe isn't code-signed, so Windows may show a warning. Only run it if you trust the source.</p>
+    <a class="btn primary" href="https://drive.google.com/file/d/1BZlarMjFRJ8C4HESVOuqTHX-92GLHYqK/view?usp=sharing" target="_blank" rel="noopener">⬇ Get VR Screen Streamer.exe</a>
+  </div>
+</section>
+</main>
+
+<footer>Built by <b>Firas Souissi</b><br><a href="https://www.linkedin.com/company/souissi-technologies-development-group" target="_blank" rel="noopener">Souissi Technologies Development Group</a></footer>
+<script>
+document.querySelector('.copy').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';}
+  catch(_){b.textContent='Select and copy';}
+  setTimeout(()=>b.textContent='Copy',1500);
+});
+</script>
+</body>
+</html>

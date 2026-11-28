@@ -1,0 +1,9 @@
+mss
+opencv-python
+numpy
+aiohttp
+cryptography
+soundcard
+pynput
+# optional, Windows only (faster capture):
+# bettercam
